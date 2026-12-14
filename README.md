@@ -65,4 +65,4 @@ If you use this code, please cite the paper above.
 
 ## License
 
-Add a license before making the repository public (for example MIT for the code).
+ MIT
