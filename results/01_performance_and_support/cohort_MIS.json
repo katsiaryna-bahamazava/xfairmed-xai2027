@@ -1,0 +1,104 @@
+{
+  "metric": "MIS",
+  "version": "D1.1-global-v2-reference",
+  "value": 0.37673249873188797,
+  "status": "VALID",
+  "n_rows": 705,
+  "n_declared_attributes": 9,
+  "n_defined_attributes": 9,
+  "max_dependence_attributes": [
+    "audit_ECadherin_low_status"
+  ],
+  "by_attribute": [
+    {
+      "audited_attribute": "audit_ER_Status",
+      "type": "nominal",
+      "method": "cramers_v_unadjusted_chi_square",
+      "n": 705,
+      "observed_categories_or_values": 3,
+      "dependence_Di": 0.4412177059364899,
+      "MIS_attribute_diagnostic": 0.5587822940635101,
+      "status": "VALID"
+    },
+    {
+      "audited_attribute": "audit_PR_Status",
+      "type": "nominal",
+      "method": "cramers_v_unadjusted_chi_square",
+      "n": 705,
+      "observed_categories_or_values": 3,
+      "dependence_Di": 0.4391293121015534,
+      "MIS_attribute_diagnostic": 0.5608706878984466,
+      "status": "VALID"
+    },
+    {
+      "audited_attribute": "audit_HER2_Final_Status",
+      "type": "nominal",
+      "method": "cramers_v_unadjusted_chi_square",
+      "n": 705,
+      "observed_categories_or_values": 3,
+      "dependence_Di": 0.438031492522946,
+      "MIS_attribute_diagnostic": 0.561968507477054,
+      "status": "VALID"
+    },
+    {
+      "audited_attribute": "audit_TP53_mut_status",
+      "type": "nominal",
+      "method": "cramers_v_unadjusted_chi_square",
+      "n": 705,
+      "observed_categories_or_values": 2,
+      "dependence_Di": 0.2667746180145473,
+      "MIS_attribute_diagnostic": 0.7332253819854526,
+      "status": "VALID"
+    },
+    {
+      "audited_attribute": "audit_PIK3CA_mut_status",
+      "type": "nominal",
+      "method": "cramers_v_unadjusted_chi_square",
+      "n": 705,
+      "observed_categories_or_values": 2,
+      "dependence_Di": 0.1171401166697748,
+      "MIS_attribute_diagnostic": 0.8828598833302252,
+      "status": "VALID"
+    },
+    {
+      "audited_attribute": "audit_GATA3_mut_status",
+      "type": "nominal",
+      "method": "cramers_v_unadjusted_chi_square",
+      "n": 705,
+      "observed_categories_or_values": 2,
+      "dependence_Di": 0.08886088835052275,
+      "MIS_attribute_diagnostic": 0.9111391116494773,
+      "status": "VALID"
+    },
+    {
+      "audited_attribute": "audit_CDH1_mut_status",
+      "type": "nominal",
+      "method": "cramers_v_unadjusted_chi_square",
+      "n": 705,
+      "observed_categories_or_values": 2,
+      "dependence_Di": 0.6224273540759191,
+      "MIS_attribute_diagnostic": 0.3775726459240809,
+      "status": "VALID"
+    },
+    {
+      "audited_attribute": "audit_ECadherin_low_status",
+      "type": "nominal",
+      "method": "cramers_v_unadjusted_chi_square",
+      "n": 705,
+      "observed_categories_or_values": 2,
+      "dependence_Di": 0.623267501268112,
+      "MIS_attribute_diagnostic": 0.37673249873188797,
+      "status": "VALID"
+    },
+    {
+      "audited_attribute": "audit_CDH1_ECadherin_disruption_status",
+      "type": "nominal",
+      "method": "cramers_v_unadjusted_chi_square",
+      "n": 705,
+      "observed_categories_or_values": 2,
+      "dependence_Di": 0.27452678559967514,
+      "MIS_attribute_diagnostic": 0.7254732144003249,
+      "status": "VALID"
+    }
+  ]
+}

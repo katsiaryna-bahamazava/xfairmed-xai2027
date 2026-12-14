@@ -1,0 +1,334 @@
+{
+  "SHAP": {
+    "XCFS_bootstrap_ordering_counts": {
+      "MLP > LR > RF > XGBoost": 578,
+      "LR > MLP > RF > XGBoost": 403,
+      "MLP > RF > LR > XGBoost": 14,
+      "RF > MLP > LR > XGBoost": 3,
+      "RF > LR > MLP > XGBoost": 1,
+      "LR > MLP > XGBoost > RF": 1
+    },
+    "dominance": {
+      "delta=0.005: LR dominates RF": {
+        "point": false,
+        "bootstrap_fraction": 0.062
+      },
+      "delta=0.005: LR dominates XGBoost": {
+        "point": false,
+        "bootstrap_fraction": 0.042
+      },
+      "delta=0.005: LR dominates MLP": {
+        "point": false,
+        "bootstrap_fraction": 0.236
+      },
+      "delta=0.005: RF dominates LR": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.005: RF dominates XGBoost": {
+        "point": false,
+        "bootstrap_fraction": 0.066
+      },
+      "delta=0.005: RF dominates MLP": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.005: XGBoost dominates LR": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.005: XGBoost dominates RF": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.005: XGBoost dominates MLP": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.005: MLP dominates LR": {
+        "point": false,
+        "bootstrap_fraction": 0.011
+      },
+      "delta=0.005: MLP dominates RF": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.005: MLP dominates XGBoost": {
+        "point": false,
+        "bootstrap_fraction": 0.002
+      },
+      "delta=0.01: LR dominates RF": {
+        "point": false,
+        "bootstrap_fraction": 0.102
+      },
+      "delta=0.01: LR dominates XGBoost": {
+        "point": false,
+        "bootstrap_fraction": 0.086
+      },
+      "delta=0.01: LR dominates MLP": {
+        "point": false,
+        "bootstrap_fraction": 0.379
+      },
+      "delta=0.01: RF dominates LR": {
+        "point": false,
+        "bootstrap_fraction": 0.005
+      },
+      "delta=0.01: RF dominates XGBoost": {
+        "point": false,
+        "bootstrap_fraction": 0.13
+      },
+      "delta=0.01: RF dominates MLP": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.01: XGBoost dominates LR": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.01: XGBoost dominates RF": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.01: XGBoost dominates MLP": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.01: MLP dominates LR": {
+        "point": false,
+        "bootstrap_fraction": 0.048
+      },
+      "delta=0.01: MLP dominates RF": {
+        "point": false,
+        "bootstrap_fraction": 0.004
+      },
+      "delta=0.01: MLP dominates XGBoost": {
+        "point": false,
+        "bootstrap_fraction": 0.006
+      },
+      "delta=0.02: LR dominates RF": {
+        "point": false,
+        "bootstrap_fraction": 0.253
+      },
+      "delta=0.02: LR dominates XGBoost": {
+        "point": false,
+        "bootstrap_fraction": 0.193
+      },
+      "delta=0.02: LR dominates MLP": {
+        "point": true,
+        "bootstrap_fraction": 0.446
+      },
+      "delta=0.02: RF dominates LR": {
+        "point": false,
+        "bootstrap_fraction": 0.022
+      },
+      "delta=0.02: RF dominates XGBoost": {
+        "point": true,
+        "bootstrap_fraction": 0.324
+      },
+      "delta=0.02: RF dominates MLP": {
+        "point": false,
+        "bootstrap_fraction": 0.005
+      },
+      "delta=0.02: XGBoost dominates LR": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.02: XGBoost dominates RF": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.02: XGBoost dominates MLP": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.02: MLP dominates LR": {
+        "point": false,
+        "bootstrap_fraction": 0.109
+      },
+      "delta=0.02: MLP dominates RF": {
+        "point": false,
+        "bootstrap_fraction": 0.029
+      },
+      "delta=0.02: MLP dominates XGBoost": {
+        "point": false,
+        "bootstrap_fraction": 0.02
+      }
+    }
+  },
+  "occlusion": {
+    "XCFS_bootstrap_ordering_counts": {
+      "MLP > LR > RF > XGBoost": 625,
+      "LR > MLP > RF > XGBoost": 361,
+      "MLP > RF > LR > XGBoost": 13,
+      "RF > LR > MLP > XGBoost": 1
+    },
+    "dominance": {
+      "delta=0.005: LR dominates RF": {
+        "point": false,
+        "bootstrap_fraction": 0.062
+      },
+      "delta=0.005: LR dominates XGBoost": {
+        "point": false,
+        "bootstrap_fraction": 0.043
+      },
+      "delta=0.005: LR dominates MLP": {
+        "point": false,
+        "bootstrap_fraction": 0.048
+      },
+      "delta=0.005: RF dominates LR": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.005: RF dominates XGBoost": {
+        "point": false,
+        "bootstrap_fraction": 0.053
+      },
+      "delta=0.005: RF dominates MLP": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.005: XGBoost dominates LR": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.005: XGBoost dominates RF": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.005: XGBoost dominates MLP": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.005: MLP dominates LR": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.005: MLP dominates RF": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.005: MLP dominates XGBoost": {
+        "point": false,
+        "bootstrap_fraction": 0.002
+      },
+      "delta=0.01: LR dominates RF": {
+        "point": false,
+        "bootstrap_fraction": 0.102
+      },
+      "delta=0.01: LR dominates XGBoost": {
+        "point": false,
+        "bootstrap_fraction": 0.086
+      },
+      "delta=0.01: LR dominates MLP": {
+        "point": false,
+        "bootstrap_fraction": 0.15
+      },
+      "delta=0.01: RF dominates LR": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.01: RF dominates XGBoost": {
+        "point": false,
+        "bootstrap_fraction": 0.133
+      },
+      "delta=0.01: RF dominates MLP": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.01: XGBoost dominates LR": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.01: XGBoost dominates RF": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.01: XGBoost dominates MLP": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.01: MLP dominates LR": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.01: MLP dominates RF": {
+        "point": false,
+        "bootstrap_fraction": 0.004
+      },
+      "delta=0.01: MLP dominates XGBoost": {
+        "point": false,
+        "bootstrap_fraction": 0.006
+      },
+      "delta=0.02: LR dominates RF": {
+        "point": false,
+        "bootstrap_fraction": 0.25
+      },
+      "delta=0.02: LR dominates XGBoost": {
+        "point": false,
+        "bootstrap_fraction": 0.193
+      },
+      "delta=0.02: LR dominates MLP": {
+        "point": false,
+        "bootstrap_fraction": 0.249
+      },
+      "delta=0.02: RF dominates LR": {
+        "point": false,
+        "bootstrap_fraction": 0.019
+      },
+      "delta=0.02: RF dominates XGBoost": {
+        "point": true,
+        "bootstrap_fraction": 0.416
+      },
+      "delta=0.02: RF dominates MLP": {
+        "point": false,
+        "bootstrap_fraction": 0.001
+      },
+      "delta=0.02: XGBoost dominates LR": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.02: XGBoost dominates RF": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.02: XGBoost dominates MLP": {
+        "point": false,
+        "bootstrap_fraction": 0.0
+      },
+      "delta=0.02: MLP dominates LR": {
+        "point": false,
+        "bootstrap_fraction": 0.216
+      },
+      "delta=0.02: MLP dominates RF": {
+        "point": false,
+        "bootstrap_fraction": 0.029
+      },
+      "delta=0.02: MLP dominates XGBoost": {
+        "point": false,
+        "bootstrap_fraction": 0.02
+      }
+    }
+  },
+  "settings": {
+    "bootstrap": 1000,
+    "null_permutations_per_resample": 30,
+    "point_permutations": 1999,
+    "seed": 20261118,
+    "models": [
+      "logistic_regression",
+      "random_forest",
+      "xgboost",
+      "mlp"
+    ],
+    "repetitions": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "lr_pairs": 16,
+    "mlp_pairs": 16,
+    "note": "Conditional on the frozen fitted pipelines. Bootstrap distributions of distance-based scores are shifted; report SDs, not percentile intervals."
+  }
+}

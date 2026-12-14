@@ -1,0 +1,9 @@
+setting,min_group_size,min_per_class,n_attributes,attributes,n_pairs
+35:10,35,10,6,"CDH1_mut (CDH1_WT, CDH1_mut); ECadherin_low (Ecadherin_not_low, Ecadherin_low_q25); ER (Positive, Unknown); HER2_Final (Negative, Unknown); PIK3CA_mut (PIK3CA_WT, PIK3CA_mut); PR (Positive, Unknown)",6
+35:5,35,5,9,"CDH1_ECadherin_disruption (CDH1_Ecadherin_disrupted_proxy, CDH1_Ecadherin_not_disrupted_proxy); CDH1_mut (CDH1_WT, CDH1_mut); ECadherin_low (Ecadherin_not_low, Ecadherin_low_q25); ER (Positive, Unknown); GATA3_mut (GATA3_WT, GATA3_mut); HER2_Final (Negative, Unknown); PIK3CA_mut (PIK3CA_WT, PIK3CA_mut); PR (Positive, Negative, Unknown); TP53_mut (TP53_WT, TP53_mut)",11
+35:8,35,8,7,"CDH1_mut (CDH1_WT, CDH1_mut); ECadherin_low (Ecadherin_not_low, Ecadherin_low_q25); ER (Positive, Unknown); HER2_Final (Negative, Unknown); PIK3CA_mut (PIK3CA_WT, PIK3CA_mut); PR (Positive, Negative, Unknown); TP53_mut (TP53_WT, TP53_mut)",9
+35:12,35,12,5,"ECadherin_low (Ecadherin_not_low, Ecadherin_low_q25); ER (Positive, Unknown); HER2_Final (Negative, Unknown); PIK3CA_mut (PIK3CA_WT, PIK3CA_mut); PR (Positive, Unknown)",5
+35:15,35,15,5,"ECadherin_low (Ecadherin_not_low, Ecadherin_low_q25); ER (Positive, Unknown); HER2_Final (Negative, Unknown); PIK3CA_mut (PIK3CA_WT, PIK3CA_mut); PR (Positive, Unknown)",5
+35:25,35,25,4,"ER (Positive, Unknown); HER2_Final (Negative, Unknown); PIK3CA_mut (PIK3CA_WT, PIK3CA_mut); PR (Positive, Unknown)",4
+100:10,100,10,5,"ECadherin_low (Ecadherin_not_low, Ecadherin_low_q25); ER (Positive, Unknown); HER2_Final (Negative, Unknown); PIK3CA_mut (PIK3CA_WT, PIK3CA_mut); PR (Positive, Unknown)",5
+25:10,25,10,6,"CDH1_mut (CDH1_WT, CDH1_mut); ECadherin_low (Ecadherin_not_low, Ecadherin_low_q25); ER (Positive, Unknown); HER2_Final (Negative, Unknown); PIK3CA_mut (PIK3CA_WT, PIK3CA_mut); PR (Positive, Unknown)",6

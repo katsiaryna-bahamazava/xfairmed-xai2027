@@ -1,0 +1,17 @@
+{
+  "settings_sha256": "f3ff45d91e07692736728c49df419fdf0a88b81914d1e573b47f90c5864476fb",
+  "settings": {
+    "patients_per_fold": 12,
+    "players": 32,
+    "pool_top": 16,
+    "shap_passes": 5,
+    "random_draws": 8,
+    "batch": 256,
+    "bootstrap_draws": 2000,
+    "source_run": "studies/tcga_brca_xai_revision/runs/v2_unified_resumable_NON_PAPER_fullgrid_5x5_20261026",
+    "explanations_dir": "studies/tcga_brca_xai_revision/reports/xai_full5x5_explanations_v1"
+  },
+  "protocol_sha256": "53d3ece4237dc03a54dafc773e229736d6419f47ff8555b2c229d7e05d1d8a1f",
+  "source_status": "NON_PAPER",
+  "note": "Local absolute paths were replaced by repository-relative paths for publication; settings_sha256 refers to the original settings record."
+}

@@ -1,0 +1,25 @@
+# Input data (TCGA-BRCA). Not redistributed: download it yourself (see README).
+datasets/
+*.csv.gz
+brca_data_w_subtypes.csv
+
+# Model runs, fitted pipelines and patient-level outputs. Never commit these.
+runs/
+reports/
+**/private_attribution_cache/
+*.joblib
+*.npz
+*.npy
+*.pkl
+*.parquet
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# LaTeX build files
+*.aux
+*.log
+*.synctex.gz

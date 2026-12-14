@@ -1,0 +1,5 @@
+explainer,model,spearman_vs_occlusion,top20_overlap_vs_occlusion,cosine_vs_occlusion,nonzero_share_occlusion,nonzero_share_shap
+interventional,random_forest,0.9886754226,0.9,0.9986978769,0.06739337816,0.4891503326
+interventional,xgboost,0.9886630902,0.94,0.9977404594,0.032964686,0.2504410392
+path_dependent,random_forest,0.987575642,0.95,0.9981614947,0.06739337816,0.4947957226
+path_dependent,xgboost,0.9873330001,0.94,0.9962947726,0.032964686,0.2561658031

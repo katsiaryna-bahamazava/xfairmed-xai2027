@@ -1,0 +1,24 @@
+{
+  "run_name": "v2_unified_resumable_NON_PAPER_fullgrid_5x5_20261026",
+  "run_protocol": "XFM-TCGA-IDCILC-v2.0.0",
+  "n_observation_indices_not_verified_patients": 705,
+  "model_families": [
+    "logistic_regression",
+    "random_forest",
+    "xgboost",
+    "mlp"
+  ],
+  "oof_repetitions": 5,
+  "B": 2000,
+  "seed": 20261027,
+  "draw_archive_sha256": "cfb38ba9509d00924194d94c60fcea8fa039de441576f8c5d8546afcec6afc02",
+  "source_oof_sha256": "3ef5259aede026d5afc906b1ef5c4efbc1292937bc8a6974b109dbb51959025a",
+  "explanations_included": false,
+  "explanation_repeats": 0,
+  "ASS_bootstrap_replicates": 0,
+  "no_retraining_or_model_deserialization": true,
+  "scope": "CONDITIONAL_ON_EXISTING_FITTED_OOF",
+  "interval_method": "pointwise_95pct_unadjusted_percentile_exploratory",
+  "interval_validity": "COVERAGE_NOT_CALIBRATED; bounded/saturated metrics may under-cover",
+  "warning": "Five OOF repeats from the same 705 observations are NOT independent patients; patient-ID status unverified; no full-learning variance; do not interpret exploratory CI excluding zero as conclusive significance."
+}

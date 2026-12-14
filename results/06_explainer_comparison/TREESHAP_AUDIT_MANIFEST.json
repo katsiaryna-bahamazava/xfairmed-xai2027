@@ -1,0 +1,16 @@
+{
+  "run": "v2_unified_resumable_NON_PAPER_fullgrid_5x5_20261026",
+  "variants": [
+    "interventional",
+    "path_dependent"
+  ],
+  "bootstrap": 2000,
+  "permutations": 1999,
+  "seed": 20261117,
+  "models": [
+    "random_forest",
+    "xgboost"
+  ],
+  "retraining": false,
+  "note": "Aggregate outputs only. Conditional on the frozen fitted pipelines; percentile ranges are descriptive."
+}

@@ -1,0 +1,118 @@
+{
+  "protocol_id": "XFM-TCGA-IDCILC-v2.0.0",
+  "record_version": "1.1",
+  "recorded_date_utc": "2026-10-22",
+  "record_scope": "Investigator-reported read-only local checks, independently cited publication-level source provenance, and remaining non-verified patient-level/source-matching limitations. No patient/sample identifiers are stored or exposed.",
+  "input_file_repo_relative": "datasets/raw/brca_data_w_subtypes.csv",
+  "input_sha256_from_investigator_windows_get_filehash": "55e75f4931574d9026796d1b91bed9b17e10cae7d81bcb9741c89ceb3f797f16",
+  "hash_source": "User reported output of Get-FileHash -Algorithm SHA256 on local CSV; not an independent remote download or original Kaggle checksum.",
+  "observed_local_checks": {
+    "n_rows": 705,
+    "all_omics_features": 1936,
+    "modality_feature_counts": {
+      "rs": 604,
+      "cn": 860,
+      "mu": 249,
+      "pp": 223
+    },
+    "exclusion_candidates": [
+      "rs_CDH1",
+      "cn_CDH1",
+      "mu_CDH1",
+      "pp_E.Cadherin",
+      "mu_TP53",
+      "mu_PIK3CA",
+      "mu_GATA3"
+    ],
+    "exclusions_present_in_input": [
+      "cn_CDH1",
+      "mu_CDH1",
+      "pp_E.Cadherin",
+      "mu_TP53",
+      "mu_PIK3CA",
+      "mu_GATA3"
+    ],
+    "exclusions_absent_from_input": [
+      "rs_CDH1"
+    ],
+    "candidate_exclusion_count_in_input": 6,
+    "leakage_safe_features": 1930,
+    "exact_duplicate_full_rows": 0,
+    "verification_basis": "Investigator ran pandas column-prefix counting, exact name exclusion count, duplicated() over full rows, and PowerShell Get-FileHash locally; values copied verbatim.",
+    "interpretation": "Structural feature counts and full-row duplicates passed. No patient IDs were checked, and identical patient samples can have differing profiles."
+  },
+  "source_documentation": [
+    {
+      "type": "original_primary_peer_reviewed_description",
+      "authors": "Christensen et al. (2022), including Samuel Demharter",
+      "title": "Identifying interactions in omics data for clinical biomarker discovery using symbolic regression",
+      "journal": "Bioinformatics",
+      "doi": "10.1093/bioinformatics/btac405",
+      "section": "2.4 Data preparation / Multi-omics: breast cancer",
+      "direct_report": "705 breast tumour samples of different patients",
+      "originating_dataset": "Ciriello et al. (2015) via curatedTCGAData; four modality blocks; published task was survival outcome, not histology",
+      "public_url": "https://academic.oup.com/bioinformatics/article/38/15/3749/6613136"
+    },
+    {
+      "type": "distributor",
+      "title": "BRCA Multi-Omics (TCGA)",
+      "uploader": "samdemharter",
+      "public_url": "https://www.kaggle.com/datasets/samdemharter/brca-multiomics-tcga",
+      "match_basis": "Investigator identifies this Kaggle listing as downloaded source; uploader corresponds to named 2022 coauthor"
+    },
+    {
+      "type": "independent_secondary_reuse_peer_reviewed",
+      "authors": "Abdelaziz et al. (2026)",
+      "title": "Profile-guided Hybrid Approach for block-wise missing data handling in multi-omics: a breast cancer case study",
+      "journal": "BioData Mining",
+      "doi": "10.1186/s13040-026-00530-8",
+      "report": "705 patients and modality block counts 604,860,249,223; reports 1937 features including one outcome field.",
+      "public_url": "https://link.springer.com/article/10.1186/s13040-026-00530-8"
+    }
+  ],
+  "claims": {
+    "publication_supports_distinct_source_patients": true,
+    "local_csv_has_705_rows_matching_source": true,
+    "local_full_row_duplicates_none": true,
+    "original_patient_barcodes_investigated": false,
+    "local_row_to_unique_patient_mapping_independently_confirmed": false,
+    "downloadable_original_csv_bitwise_identity_confirmed": false,
+    "modality_merge_provenance_verified": false,
+    "interpretation": "Source-level evidence strongly supports one tumour sample per different patient; direct row-level verification is unavailable and must not be presented as performed."
+  },
+  "gates": {
+    "local_feature_panel": "PASS_BY_LOCAL_COMMAND_EVIDENCE",
+    "source_patient_uniqueness": "SUPPORTED_BY_ORIGINAL_PUBLICATION",
+    "local_patient_uniqueness": "INFERRED_FROM_SOURCE_NOT_VERIFIED_BY_ROW_IDENTIFIERS",
+    "target_and_audit_structure": "PASS_BY_LOCAL_RUNNER_OUTPUT",
+    "predictor_numeric_completeness": "PASS_BY_LOCAL_RUNNER_OUTPUT",
+    "source_to_local_bitwise_traceability": "PENDING_NO_ORIGINAL_KAGGLE_HASH_AVAILABLE",
+    "definitive_training": "BLOCKED_PENDING_UPSTREAM_PROVENANCE_REVIEW_AND_V2_TRAINING_ENVIRONMENT_WEIGHTING_AND_RUNNER_TESTS",
+    "local_structural_integrity": "PASS_705_ROWS_574_IDC_131_ILC_1930_FEATURES_9_ATTRIBUTES_21_SUBGROUPS_ALL_FINITE"
+  },
+  "citation_recommendation": "The cohort was derived from the TCGA-BRCA four-omics release distributed by Demharter on Kaggle. Christensen et al. (2022) describe the original resource as 705 breast tumour samples from different patients. The analysed local CSV contained 705 observations (574 IDC/131 ILC), 1,936 modality predictors before exclusion and 1,930 after removing six available direct marker features, with 9 prespecified audit attributes and 21 categories; all predictor values were finite and no exact duplicate full rows were detected. Individual TCGA patient barcodes and the original omics sample-to-patient joins were not independently inspected.",
+  "amendments": "Do not edit the frozen v2 model specification because of this audit. Append new provenance tests in a separate versioned evidence record; do not invent patient IDs.",
+  "local_integrated_preflight": {
+    "observed_on_local_csv_date": "2026-10-22",
+    "method": "Investigator executed the published local script tcga_brca_setup.py functions define_target_ilc_vs_idc(), get_leakage_features(), define_predictor_panels()['omics_leakage_safe'], define_audited_attributes() on local datasets/raw/brca_data_w_subtypes.csv; counted category values and tested np.isfinite on numeric features.",
+    "user_reported_terminal_status": "PREFLIGHT: PASS",
+    "n_rows": 705,
+    "target_counts": {
+      "0_IDC": 574,
+      "1_ILC": 131
+    },
+    "n_leakage_safe_predictors": 1930,
+    "n_audit_attributes": 9,
+    "n_audit_subgroup_categories": 21,
+    "all_numeric_predictor_values_finite": true,
+    "original_file_sha256": "55e75f4931574d9026796d1b91bed9b17e10cae7d81bcb9741c89ceb3f797f16",
+    "attribution": "Values observed from investigator's PowerShell transcript; not data accessed or executed in GitHub.",
+    "checks_not_substantiated_by_this_command": [
+      "Unique patient barcode mapping and cross-modality patient/sample ID consistency",
+      "Original Kaggle file byte-for-byte match to source release",
+      "Exact list and order fingerprint of 1930 predictors",
+      "Histology reannotation equivalence to any other external TCGA histology publication",
+      "Upstream preprocessing, feature selection and any outcome-informed integration"
+    ]
+  }
+}

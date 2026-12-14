@@ -1,0 +1,7 @@
+explainer,model,ERS,conditional_p025,conditional_p975
+interventional,random_forest,0.9850578226,0.9841177532,0.9859310082
+interventional,xgboost,0.928612174,0.9252320425,0.9320188715
+interventional,RF_minus_XGBoost,0.05644564867,0.05325240984,0.05960044214
+path_dependent,random_forest,0.9864444799,0.9855763124,0.9872618385
+path_dependent,xgboost,0.9383204304,0.9350028547,0.9414877344
+path_dependent,RF_minus_XGBoost,0.04812404954,0.04513396845,0.05122609369

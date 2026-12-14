@@ -1,0 +1,1233 @@
+{
+  "protocol_id": "XFM-TCGA-IDCILC-v2.0.0",
+  "version": "2.0.0",
+  "frozen_on_utc_date": "2026-10-22",
+  "protocol_role": "POST_REVIEW_PRESPECIFIED_MODEL_SELECTION_PROTOCOL_NOT_INDEPENDENT_PREREGISTRATION",
+  "model_spec_status": "FROZEN_FOR_IMPLEMENTATION_AND_PREFLIGHT",
+  "definitive_runs_enabled": false,
+  "definitive_runs_blocked_reason": "Patient/sample identity, predictor provenance, fold-local weighting wrappers, exact environment lock and compatibility preflight are not yet independently verified; this JSON is not executable by the exploratory v1 runner.",
+  "predecessor": {
+    "path": "studies/tcga_brca_xai_revision/configs/final_model_protocol_v1.json",
+    "status": "historical_exploratory_unchanged",
+    "replaced_model": "hist_gradient_boosting",
+    "not_reused_for_v2_results": true
+  },
+  "cohort": {
+    "input_csv": "datasets/raw/brca_data_w_subtypes.csv",
+    "legacy_setup": "studies/tcga_brca_model_agnostic_fairness/scripts/tcga_brca_setup.py",
+    "endpoint": "invasive_ductal_carcinoma_vs_invasive_lobular_carcinoma",
+    "negative_class": {
+      "label": 0,
+      "name": "IDC",
+      "expected_rows": 574
+    },
+    "positive_class": {
+      "label": 1,
+      "name": "ILC",
+      "expected_rows": 131
+    },
+    "expected_rows": 705,
+    "expected_predictors": 1930,
+    "expected_audit_attributes": 9,
+    "expected_subgroups": 21,
+    "predictor_prefixes": [
+      "rs_",
+      "cn_",
+      "mu_",
+      "pp_"
+    ],
+    "excluded_predictor_candidates": [
+      "rs_CDH1",
+      "cn_CDH1",
+      "mu_CDH1",
+      "pp_E.Cadherin",
+      "mu_TP53",
+      "mu_PIK3CA",
+      "mu_GATA3"
+    ],
+    "predictor_space_policy": "Use legacy leakage-safe panel unchanged, common order for all models; no audit labels, identifiers, histology labels or outcome-derived feature selection in X.",
+    "patient_id_column": null,
+    "patient_unit_gate": "BLOCK: source one-row-per-patient assumption requires barcode/provenance verification; if duplicates are found, resolve by rule blinded to outcome or group identical patients in every inner/outer fold and bootstrap.",
+    "group_audit_policy": "Use the current 9 attribute definitions and 21 subgroups unchanged; independently freeze exact formulas in a separate metric specification before final audit."
+  },
+  "preprocessing": {
+    "scope": "Fit every trainable transform on the fit partition only: inner CV training for tuning, outer training for refit, each bootstrap retraining partition independently.",
+    "numeric": [
+      "SimpleImputer(strategy='median',keep_empty_features=True)",
+      "VarianceThreshold(threshold=0.0)"
+    ],
+    "scaler_for": [
+      "logistic_regression",
+      "mlp"
+    ],
+    "scaler": "StandardScaler() fitted after imputation and zero-variance filtering",
+    "tree_scaler": "passthrough",
+    "supervised_feature_selection": "none_primary",
+    "pca": "none_primary",
+    "missing_policy": "Preflight verifies source missingness and complete finite panel; unexpected missingness requires a documented versioned change rather than silent behavior change.",
+    "feature_index_policy": "Keep original 1930-coordinate name/order manifest; map any train-only zero-variance dropped features back to zeros in common explanation coordinates."
+  },
+  "imbalance": {
+    "primary": "fold-local_inverse_frequency_cost_weighting",
+    "oversampling": "none",
+    "logistic_regression": "class_weight='balanced' recomputed automatically from y_fit",
+    "random_forest": "class_weight='balanced' recomputed automatically from y_fit",
+    "xgboost": "wrapper.fit derives scale_pos_weight = n_IDC(y_fit)/n_ILC(y_fit), never from outer-test or inner-validation labels",
+    "mlp": "wrapper.fit computes sklearn.utils.class_weight.compute_sample_weight('balanced', y_fit) and supplies to MLPClassifier.fit sample_weight; requires pinned and tested scikit-learn >= 1.7",
+    "caveat": "Weights have matching relative class ratios, but optimizer objectives and probability calibration are not identical across algorithms; report and assess sensitivity.",
+    "preflight": "Unit tests with swapped/perturbed validation targets must prove no fitted class weights change; test sklearn MLP early-stopping and sample_weight combination."
+  },
+  "validation": {
+    "master_seed": 20261022,
+    "primary_outer": {
+      "n_splits": 5,
+      "shuffle": true,
+      "seed": 20261022
+    },
+    "split_stability": {
+      "repetitions_total": 5,
+      "outer_seeds": [
+        20261022,
+        20261023,
+        20261024,
+        20261025,
+        20261026
+      ],
+      "purpose": "diagnostic_only_correlated_repeats_not_independent_patients"
+    },
+    "inner": {
+      "n_splits": 5,
+      "shuffle": true,
+      "seed_policy": "deterministic SHA256 child seed of protocol_id|inner|repeat|outer_fold; same inner fold assignments across model families",
+      "selection_metric": "balanced_accuracy"
+    },
+    "partition_unit": "verified_unique_patient; StratifiedKFold if unique, otherwise patient-level StratifiedGroupKFold with no patient on both sides; fail if insufficient support",
+    "model_seed_policy": "SHA256 child seed of protocol_id|model|repeat|outer_fold|inner_fold|candidate; record exact seeds in manifests",
+    "refit": "best inner mean balanced accuracy; deterministic candidate-list order tie break; fit on entire outer-training partition",
+    "threshold": 0.5,
+    "class_decision": "y_pred=1 iff p_ILC>=0.5; class-1 probability strictly from predict_proba class index matching ILC",
+    "test_integrity": "Never use outer-test labels to choose candidates, preprocessing, seeds, threshold, calibration, group features or explanation reference.",
+    "no_outer_result_driven_amendment": true,
+    "candidate_score_policy": "Save all inner folds/candidate scores and winning parameters; changing search space requires a new protocol version.",
+    "runtime": {
+      "search_n_jobs": 1,
+      "estimator_n_jobs": 1,
+      "threadpool_limits": 1,
+      "device": "cpu",
+      "warnings": "capture per fit; abort on silent failed fits",
+      "search_error_score": "raise"
+    }
+  },
+  "candidate_selection": {
+    "method": "Explicit candidate banks below; all drawn ONCE before v2 training, not regenerated independently inside CV.",
+    "generation_audit": "For each parameter space, take Cartesian product in listed insertion order, score each candidate using lowercase SHA256 of ASCII string 'XFM-TCGA-IDCILC-v2.0.0|model_key|JSON.stringify(candidate)' with compact JSON and insertion-ordered keys; sort ascending hexadecimal digest; take first 32. Candidate bank is the sole execution authority even if independent generator differs.",
+    "budgets": {
+      "logistic_regression": 15,
+      "random_forest": 32,
+      "xgboost": 32,
+      "mlp": 32
+    },
+    "fairness_note": "LR searches one structural degree of freedom with 15-point complete C grid; other models use 32 prespecified diverse configurations. Equal candidate count does not imply equal runtime; report inner-fit counts and compute.",
+    "selection": "GridSearchCV with param-grid-of-singleton choices from the explicit lists or equivalent fully enumerated candidate evaluator; NO fresh random sampling per fold."
+  },
+  "models": {
+    "logistic_regression": {
+      "estimator": "sklearn.linear_model.LogisticRegression",
+      "scale": true,
+      "fixed": {
+        "penalty": "l2",
+        "solver": "lbfgs",
+        "max_iter": 5000,
+        "tol": 0.0001,
+        "class_weight": "balanced",
+        "random_state_policy": "child_seed"
+      },
+      "search_space": {
+        "C": [
+          0.0001,
+          0.00031622776601683794,
+          0.001,
+          0.0031622776601683794,
+          0.01,
+          0.03162277660168379,
+          0.1,
+          0.31622776601683794,
+          1,
+          3.1622776601683795,
+          10,
+          31.622776601683793,
+          100,
+          316.22776601683796,
+          1000
+        ]
+      },
+      "candidates": [
+        {
+          "C": 0.0001
+        },
+        {
+          "C": 0.00031622776601683794
+        },
+        {
+          "C": 0.001
+        },
+        {
+          "C": 0.0031622776601683794
+        },
+        {
+          "C": 0.01
+        },
+        {
+          "C": 0.03162277660168379
+        },
+        {
+          "C": 0.1
+        },
+        {
+          "C": 0.31622776601683794
+        },
+        {
+          "C": 1
+        },
+        {
+          "C": 3.1622776601683795
+        },
+        {
+          "C": 10
+        },
+        {
+          "C": 31.622776601683793
+        },
+        {
+          "C": 100
+        },
+        {
+          "C": 316.22776601683796
+        },
+        {
+          "C": 1000
+        }
+      ]
+    },
+    "random_forest": {
+      "estimator": "sklearn.ensemble.RandomForestClassifier",
+      "scale": false,
+      "fixed": {
+        "n_estimators": 500,
+        "criterion": "gini",
+        "bootstrap": true,
+        "class_weight": "balanced",
+        "n_jobs": 1,
+        "random_state_policy": "child_seed"
+      },
+      "search_space": {
+        "max_depth": [
+          null,
+          4,
+          8,
+          12,
+          20
+        ],
+        "min_samples_leaf": [
+          1,
+          2,
+          4,
+          8,
+          16
+        ],
+        "max_features": [
+          "sqrt",
+          0.1,
+          0.25,
+          0.5
+        ],
+        "max_samples": [
+          0.7,
+          1
+        ]
+      },
+      "candidates": [
+        {
+          "max_depth": 20,
+          "min_samples_leaf": 16,
+          "max_features": 0.5,
+          "max_samples": 0.7
+        },
+        {
+          "max_depth": 4,
+          "min_samples_leaf": 8,
+          "max_features": 0.1,
+          "max_samples": 0.7
+        },
+        {
+          "max_depth": 20,
+          "min_samples_leaf": 8,
+          "max_features": 0.1,
+          "max_samples": 0.7
+        },
+        {
+          "max_depth": 4,
+          "min_samples_leaf": 1,
+          "max_features": 0.25,
+          "max_samples": 0.7
+        },
+        {
+          "max_depth": 12,
+          "min_samples_leaf": 8,
+          "max_features": 0.5,
+          "max_samples": 0.7
+        },
+        {
+          "max_depth": null,
+          "min_samples_leaf": 4,
+          "max_features": 0.5,
+          "max_samples": 1
+        },
+        {
+          "max_depth": null,
+          "min_samples_leaf": 1,
+          "max_features": "sqrt",
+          "max_samples": 0.7
+        },
+        {
+          "max_depth": 12,
+          "min_samples_leaf": 4,
+          "max_features": "sqrt",
+          "max_samples": 1
+        },
+        {
+          "max_depth": 4,
+          "min_samples_leaf": 16,
+          "max_features": 0.1,
+          "max_samples": 0.7
+        },
+        {
+          "max_depth": 8,
+          "min_samples_leaf": 4,
+          "max_features": 0.5,
+          "max_samples": 1
+        },
+        {
+          "max_depth": null,
+          "min_samples_leaf": 16,
+          "max_features": 0.5,
+          "max_samples": 1
+        },
+        {
+          "max_depth": 12,
+          "min_samples_leaf": 8,
+          "max_features": 0.1,
+          "max_samples": 0.7
+        },
+        {
+          "max_depth": 8,
+          "min_samples_leaf": 1,
+          "max_features": 0.25,
+          "max_samples": 0.7
+        },
+        {
+          "max_depth": 4,
+          "min_samples_leaf": 8,
+          "max_features": "sqrt",
+          "max_samples": 1
+        },
+        {
+          "max_depth": null,
+          "min_samples_leaf": 8,
+          "max_features": 0.5,
+          "max_samples": 0.7
+        },
+        {
+          "max_depth": 8,
+          "min_samples_leaf": 2,
+          "max_features": 0.25,
+          "max_samples": 0.7
+        },
+        {
+          "max_depth": 20,
+          "min_samples_leaf": 1,
+          "max_features": "sqrt",
+          "max_samples": 0.7
+        },
+        {
+          "max_depth": 4,
+          "min_samples_leaf": 8,
+          "max_features": 0.5,
+          "max_samples": 0.7
+        },
+        {
+          "max_depth": null,
+          "min_samples_leaf": 4,
+          "max_features": 0.1,
+          "max_samples": 1
+        },
+        {
+          "max_depth": 20,
+          "min_samples_leaf": 16,
+          "max_features": 0.25,
+          "max_samples": 0.7
+        },
+        {
+          "max_depth": 8,
+          "min_samples_leaf": 1,
+          "max_features": "sqrt",
+          "max_samples": 0.7
+        },
+        {
+          "max_depth": 4,
+          "min_samples_leaf": 1,
+          "max_features": "sqrt",
+          "max_samples": 1
+        },
+        {
+          "max_depth": 4,
+          "min_samples_leaf": 2,
+          "max_features": 0.25,
+          "max_samples": 1
+        },
+        {
+          "max_depth": 12,
+          "min_samples_leaf": 2,
+          "max_features": 0.5,
+          "max_samples": 0.7
+        },
+        {
+          "max_depth": 8,
+          "min_samples_leaf": 4,
+          "max_features": "sqrt",
+          "max_samples": 1
+        },
+        {
+          "max_depth": 20,
+          "min_samples_leaf": 16,
+          "max_features": 0.5,
+          "max_samples": 1
+        },
+        {
+          "max_depth": 8,
+          "min_samples_leaf": 2,
+          "max_features": 0.1,
+          "max_samples": 0.7
+        },
+        {
+          "max_depth": null,
+          "min_samples_leaf": 16,
+          "max_features": 0.5,
+          "max_samples": 0.7
+        },
+        {
+          "max_depth": 12,
+          "min_samples_leaf": 16,
+          "max_features": 0.1,
+          "max_samples": 0.7
+        },
+        {
+          "max_depth": 8,
+          "min_samples_leaf": 16,
+          "max_features": "sqrt",
+          "max_samples": 0.7
+        },
+        {
+          "max_depth": 8,
+          "min_samples_leaf": 1,
+          "max_features": 0.5,
+          "max_samples": 0.7
+        },
+        {
+          "max_depth": 4,
+          "min_samples_leaf": 1,
+          "max_features": 0.25,
+          "max_samples": 1
+        }
+      ]
+    },
+    "xgboost": {
+      "estimator": "xgboost.XGBClassifier",
+      "scale": false,
+      "fixed": {
+        "booster": "gbtree",
+        "objective": "binary:logistic",
+        "tree_method": "hist",
+        "eval_metric": "logloss",
+        "gamma": 0,
+        "n_jobs": 1,
+        "device": "cpu",
+        "random_state_policy": "child_seed",
+        "scale_pos_weight_policy": "recompute_from_y_fit"
+      },
+      "search_space": {
+        "n_estimators": [
+          200,
+          400,
+          800
+        ],
+        "learning_rate": [
+          0.02,
+          0.05,
+          0.1
+        ],
+        "max_depth": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "min_child_weight": [
+          1,
+          3,
+          5,
+          10
+        ],
+        "subsample": [
+          0.7,
+          0.85,
+          1
+        ],
+        "colsample_bytree": [
+          0.25,
+          0.5,
+          0.75,
+          1
+        ],
+        "reg_lambda": [
+          0.1,
+          1,
+          10,
+          100
+        ],
+        "reg_alpha": [
+          0,
+          0.001,
+          0.01,
+          0.1,
+          1
+        ]
+      },
+      "candidates": [
+        {
+          "n_estimators": 400,
+          "learning_rate": 0.1,
+          "max_depth": 4,
+          "min_child_weight": 3,
+          "subsample": 0.85,
+          "colsample_bytree": 0.25,
+          "reg_lambda": 1,
+          "reg_alpha": 1
+        },
+        {
+          "n_estimators": 800,
+          "learning_rate": 0.05,
+          "max_depth": 2,
+          "min_child_weight": 10,
+          "subsample": 0.85,
+          "colsample_bytree": 0.25,
+          "reg_lambda": 10,
+          "reg_alpha": 0
+        },
+        {
+          "n_estimators": 800,
+          "learning_rate": 0.1,
+          "max_depth": 5,
+          "min_child_weight": 10,
+          "subsample": 0.85,
+          "colsample_bytree": 0.5,
+          "reg_lambda": 10,
+          "reg_alpha": 1
+        },
+        {
+          "n_estimators": 800,
+          "learning_rate": 0.1,
+          "max_depth": 3,
+          "min_child_weight": 10,
+          "subsample": 1,
+          "colsample_bytree": 0.25,
+          "reg_lambda": 100,
+          "reg_alpha": 0.01
+        },
+        {
+          "n_estimators": 800,
+          "learning_rate": 0.05,
+          "max_depth": 2,
+          "min_child_weight": 1,
+          "subsample": 0.7,
+          "colsample_bytree": 0.25,
+          "reg_lambda": 0.1,
+          "reg_alpha": 0.001
+        },
+        {
+          "n_estimators": 400,
+          "learning_rate": 0.1,
+          "max_depth": 2,
+          "min_child_weight": 10,
+          "subsample": 1,
+          "colsample_bytree": 0.5,
+          "reg_lambda": 100,
+          "reg_alpha": 0
+        },
+        {
+          "n_estimators": 800,
+          "learning_rate": 0.05,
+          "max_depth": 2,
+          "min_child_weight": 5,
+          "subsample": 1,
+          "colsample_bytree": 1,
+          "reg_lambda": 10,
+          "reg_alpha": 0
+        },
+        {
+          "n_estimators": 800,
+          "learning_rate": 0.02,
+          "max_depth": 5,
+          "min_child_weight": 3,
+          "subsample": 0.7,
+          "colsample_bytree": 1,
+          "reg_lambda": 0.1,
+          "reg_alpha": 1
+        },
+        {
+          "n_estimators": 800,
+          "learning_rate": 0.02,
+          "max_depth": 5,
+          "min_child_weight": 5,
+          "subsample": 0.7,
+          "colsample_bytree": 0.25,
+          "reg_lambda": 1,
+          "reg_alpha": 1
+        },
+        {
+          "n_estimators": 400,
+          "learning_rate": 0.05,
+          "max_depth": 2,
+          "min_child_weight": 10,
+          "subsample": 1,
+          "colsample_bytree": 0.5,
+          "reg_lambda": 10,
+          "reg_alpha": 1
+        },
+        {
+          "n_estimators": 800,
+          "learning_rate": 0.1,
+          "max_depth": 3,
+          "min_child_weight": 3,
+          "subsample": 0.85,
+          "colsample_bytree": 0.75,
+          "reg_lambda": 0.1,
+          "reg_alpha": 1
+        },
+        {
+          "n_estimators": 200,
+          "learning_rate": 0.1,
+          "max_depth": 5,
+          "min_child_weight": 5,
+          "subsample": 0.7,
+          "colsample_bytree": 1,
+          "reg_lambda": 100,
+          "reg_alpha": 0
+        },
+        {
+          "n_estimators": 200,
+          "learning_rate": 0.02,
+          "max_depth": 2,
+          "min_child_weight": 5,
+          "subsample": 0.7,
+          "colsample_bytree": 1,
+          "reg_lambda": 100,
+          "reg_alpha": 0.01
+        },
+        {
+          "n_estimators": 200,
+          "learning_rate": 0.05,
+          "max_depth": 3,
+          "min_child_weight": 5,
+          "subsample": 0.7,
+          "colsample_bytree": 1,
+          "reg_lambda": 1,
+          "reg_alpha": 0.1
+        },
+        {
+          "n_estimators": 200,
+          "learning_rate": 0.1,
+          "max_depth": 5,
+          "min_child_weight": 10,
+          "subsample": 0.85,
+          "colsample_bytree": 0.25,
+          "reg_lambda": 10,
+          "reg_alpha": 0.01
+        },
+        {
+          "n_estimators": 400,
+          "learning_rate": 0.05,
+          "max_depth": 4,
+          "min_child_weight": 3,
+          "subsample": 1,
+          "colsample_bytree": 0.75,
+          "reg_lambda": 100,
+          "reg_alpha": 0.001
+        },
+        {
+          "n_estimators": 400,
+          "learning_rate": 0.1,
+          "max_depth": 3,
+          "min_child_weight": 10,
+          "subsample": 0.85,
+          "colsample_bytree": 0.25,
+          "reg_lambda": 1,
+          "reg_alpha": 0.01
+        },
+        {
+          "n_estimators": 200,
+          "learning_rate": 0.1,
+          "max_depth": 2,
+          "min_child_weight": 3,
+          "subsample": 1,
+          "colsample_bytree": 0.75,
+          "reg_lambda": 10,
+          "reg_alpha": 0.1
+        },
+        {
+          "n_estimators": 400,
+          "learning_rate": 0.02,
+          "max_depth": 2,
+          "min_child_weight": 3,
+          "subsample": 1,
+          "colsample_bytree": 0.5,
+          "reg_lambda": 0.1,
+          "reg_alpha": 0
+        },
+        {
+          "n_estimators": 400,
+          "learning_rate": 0.1,
+          "max_depth": 5,
+          "min_child_weight": 10,
+          "subsample": 0.85,
+          "colsample_bytree": 0.25,
+          "reg_lambda": 1,
+          "reg_alpha": 0.01
+        },
+        {
+          "n_estimators": 200,
+          "learning_rate": 0.02,
+          "max_depth": 5,
+          "min_child_weight": 10,
+          "subsample": 0.85,
+          "colsample_bytree": 1,
+          "reg_lambda": 0.1,
+          "reg_alpha": 0.1
+        },
+        {
+          "n_estimators": 400,
+          "learning_rate": 0.05,
+          "max_depth": 4,
+          "min_child_weight": 1,
+          "subsample": 1,
+          "colsample_bytree": 0.5,
+          "reg_lambda": 1,
+          "reg_alpha": 0
+        },
+        {
+          "n_estimators": 400,
+          "learning_rate": 0.1,
+          "max_depth": 4,
+          "min_child_weight": 1,
+          "subsample": 0.7,
+          "colsample_bytree": 0.75,
+          "reg_lambda": 100,
+          "reg_alpha": 0.1
+        },
+        {
+          "n_estimators": 800,
+          "learning_rate": 0.02,
+          "max_depth": 5,
+          "min_child_weight": 3,
+          "subsample": 1,
+          "colsample_bytree": 0.75,
+          "reg_lambda": 10,
+          "reg_alpha": 0.01
+        },
+        {
+          "n_estimators": 200,
+          "learning_rate": 0.02,
+          "max_depth": 4,
+          "min_child_weight": 10,
+          "subsample": 0.7,
+          "colsample_bytree": 0.5,
+          "reg_lambda": 100,
+          "reg_alpha": 0.1
+        },
+        {
+          "n_estimators": 200,
+          "learning_rate": 0.1,
+          "max_depth": 5,
+          "min_child_weight": 1,
+          "subsample": 0.85,
+          "colsample_bytree": 0.25,
+          "reg_lambda": 100,
+          "reg_alpha": 0.1
+        },
+        {
+          "n_estimators": 400,
+          "learning_rate": 0.02,
+          "max_depth": 4,
+          "min_child_weight": 1,
+          "subsample": 0.7,
+          "colsample_bytree": 0.75,
+          "reg_lambda": 10,
+          "reg_alpha": 0.001
+        },
+        {
+          "n_estimators": 200,
+          "learning_rate": 0.02,
+          "max_depth": 4,
+          "min_child_weight": 1,
+          "subsample": 1,
+          "colsample_bytree": 0.75,
+          "reg_lambda": 0.1,
+          "reg_alpha": 0.001
+        },
+        {
+          "n_estimators": 800,
+          "learning_rate": 0.1,
+          "max_depth": 5,
+          "min_child_weight": 5,
+          "subsample": 1,
+          "colsample_bytree": 0.5,
+          "reg_lambda": 100,
+          "reg_alpha": 1
+        },
+        {
+          "n_estimators": 400,
+          "learning_rate": 0.02,
+          "max_depth": 3,
+          "min_child_weight": 1,
+          "subsample": 0.7,
+          "colsample_bytree": 0.75,
+          "reg_lambda": 1,
+          "reg_alpha": 0.01
+        },
+        {
+          "n_estimators": 400,
+          "learning_rate": 0.02,
+          "max_depth": 4,
+          "min_child_weight": 1,
+          "subsample": 0.85,
+          "colsample_bytree": 1,
+          "reg_lambda": 100,
+          "reg_alpha": 0.01
+        },
+        {
+          "n_estimators": 400,
+          "learning_rate": 0.05,
+          "max_depth": 3,
+          "min_child_weight": 1,
+          "subsample": 0.85,
+          "colsample_bytree": 0.5,
+          "reg_lambda": 0.1,
+          "reg_alpha": 0.001
+        }
+      ]
+    },
+    "mlp": {
+      "estimator": "sklearn.neural_network.MLPClassifier",
+      "scale": true,
+      "fixed": {
+        "activation": "relu",
+        "solver": "adam",
+        "max_iter": 1000,
+        "early_stopping": true,
+        "validation_fraction": 0.15,
+        "n_iter_no_change": 30,
+        "tol": 0.0001,
+        "shuffle": true,
+        "random_state_policy": "child_seed",
+        "sample_weight_policy": "balanced_from_y_fit"
+      },
+      "search_space": {
+        "hidden_layer_sizes": [
+          [
+            16
+          ],
+          [
+            32
+          ],
+          [
+            64
+          ],
+          [
+            64,
+            32
+          ]
+        ],
+        "alpha": [
+          0.00001,
+          0.0001,
+          0.001,
+          0.01,
+          0.1
+        ],
+        "learning_rate_init": [
+          0.0001,
+          0.0003,
+          0.001,
+          0.003
+        ],
+        "batch_size": [
+          32,
+          64
+        ]
+      },
+      "candidates": [
+        {
+          "hidden_layer_sizes": [
+            64
+          ],
+          "alpha": 0.001,
+          "learning_rate_init": 0.003,
+          "batch_size": 64
+        },
+        {
+          "hidden_layer_sizes": [
+            16
+          ],
+          "alpha": 0.01,
+          "learning_rate_init": 0.0001,
+          "batch_size": 32
+        },
+        {
+          "hidden_layer_sizes": [
+            32
+          ],
+          "alpha": 0.1,
+          "learning_rate_init": 0.0003,
+          "batch_size": 64
+        },
+        {
+          "hidden_layer_sizes": [
+            64
+          ],
+          "alpha": 0.1,
+          "learning_rate_init": 0.0001,
+          "batch_size": 32
+        },
+        {
+          "hidden_layer_sizes": [
+            16
+          ],
+          "alpha": 0.1,
+          "learning_rate_init": 0.001,
+          "batch_size": 32
+        },
+        {
+          "hidden_layer_sizes": [
+            64
+          ],
+          "alpha": 0.0001,
+          "learning_rate_init": 0.003,
+          "batch_size": 32
+        },
+        {
+          "hidden_layer_sizes": [
+            16
+          ],
+          "alpha": 0.001,
+          "learning_rate_init": 0.001,
+          "batch_size": 64
+        },
+        {
+          "hidden_layer_sizes": [
+            64
+          ],
+          "alpha": 0.1,
+          "learning_rate_init": 0.0001,
+          "batch_size": 64
+        },
+        {
+          "hidden_layer_sizes": [
+            32
+          ],
+          "alpha": 0.1,
+          "learning_rate_init": 0.003,
+          "batch_size": 32
+        },
+        {
+          "hidden_layer_sizes": [
+            16
+          ],
+          "alpha": 0.01,
+          "learning_rate_init": 0.003,
+          "batch_size": 64
+        },
+        {
+          "hidden_layer_sizes": [
+            16
+          ],
+          "alpha": 0.01,
+          "learning_rate_init": 0.0001,
+          "batch_size": 64
+        },
+        {
+          "hidden_layer_sizes": [
+            16
+          ],
+          "alpha": 0.00001,
+          "learning_rate_init": 0.001,
+          "batch_size": 32
+        },
+        {
+          "hidden_layer_sizes": [
+            16
+          ],
+          "alpha": 0.00001,
+          "learning_rate_init": 0.003,
+          "batch_size": 64
+        },
+        {
+          "hidden_layer_sizes": [
+            64,
+            32
+          ],
+          "alpha": 0.00001,
+          "learning_rate_init": 0.0001,
+          "batch_size": 32
+        },
+        {
+          "hidden_layer_sizes": [
+            32
+          ],
+          "alpha": 0.001,
+          "learning_rate_init": 0.003,
+          "batch_size": 64
+        },
+        {
+          "hidden_layer_sizes": [
+            32
+          ],
+          "alpha": 0.00001,
+          "learning_rate_init": 0.0003,
+          "batch_size": 64
+        },
+        {
+          "hidden_layer_sizes": [
+            32
+          ],
+          "alpha": 0.001,
+          "learning_rate_init": 0.0003,
+          "batch_size": 64
+        },
+        {
+          "hidden_layer_sizes": [
+            16
+          ],
+          "alpha": 0.1,
+          "learning_rate_init": 0.0001,
+          "batch_size": 32
+        },
+        {
+          "hidden_layer_sizes": [
+            16
+          ],
+          "alpha": 0.0001,
+          "learning_rate_init": 0.0003,
+          "batch_size": 64
+        },
+        {
+          "hidden_layer_sizes": [
+            64
+          ],
+          "alpha": 0.01,
+          "learning_rate_init": 0.0003,
+          "batch_size": 32
+        },
+        {
+          "hidden_layer_sizes": [
+            32
+          ],
+          "alpha": 0.001,
+          "learning_rate_init": 0.001,
+          "batch_size": 32
+        },
+        {
+          "hidden_layer_sizes": [
+            16
+          ],
+          "alpha": 0.001,
+          "learning_rate_init": 0.0001,
+          "batch_size": 64
+        },
+        {
+          "hidden_layer_sizes": [
+            16
+          ],
+          "alpha": 0.00001,
+          "learning_rate_init": 0.001,
+          "batch_size": 64
+        },
+        {
+          "hidden_layer_sizes": [
+            16
+          ],
+          "alpha": 0.001,
+          "learning_rate_init": 0.003,
+          "batch_size": 32
+        },
+        {
+          "hidden_layer_sizes": [
+            32
+          ],
+          "alpha": 0.01,
+          "learning_rate_init": 0.0003,
+          "batch_size": 32
+        },
+        {
+          "hidden_layer_sizes": [
+            32
+          ],
+          "alpha": 0.01,
+          "learning_rate_init": 0.003,
+          "batch_size": 64
+        },
+        {
+          "hidden_layer_sizes": [
+            32
+          ],
+          "alpha": 0.0001,
+          "learning_rate_init": 0.001,
+          "batch_size": 64
+        },
+        {
+          "hidden_layer_sizes": [
+            16
+          ],
+          "alpha": 0.00001,
+          "learning_rate_init": 0.0003,
+          "batch_size": 32
+        },
+        {
+          "hidden_layer_sizes": [
+            64,
+            32
+          ],
+          "alpha": 0.00001,
+          "learning_rate_init": 0.0003,
+          "batch_size": 32
+        },
+        {
+          "hidden_layer_sizes": [
+            64
+          ],
+          "alpha": 0.0001,
+          "learning_rate_init": 0.001,
+          "batch_size": 64
+        },
+        {
+          "hidden_layer_sizes": [
+            32
+          ],
+          "alpha": 0.1,
+          "learning_rate_init": 0.003,
+          "batch_size": 64
+        },
+        {
+          "hidden_layer_sizes": [
+            64
+          ],
+          "alpha": 0.00001,
+          "learning_rate_init": 0.0001,
+          "batch_size": 64
+        }
+      ],
+      "early_stopping_caveat": "sklearn internal early stopping is based on training-only internal validation accuracy, not balanced accuracy; nested outer/inner selection metric remains balanced accuracy. Verify behavior and convergence with target sklearn before definitive run."
+    }
+  },
+  "performance": {
+    "primary": "balanced_accuracy",
+    "outputs": [
+      "accuracy",
+      "balanced_accuracy",
+      "ILC_recall",
+      "IDC_specificity",
+      "AUROC",
+      "ILC_average_precision",
+      "Brier",
+      "log_loss",
+      "subgroup_support",
+      "subgroup_metrics",
+      "signed_subgroup_differences",
+      "paired_model_differences",
+      "direct_model_by_subgroup_interactions"
+    ],
+    "calibration": "assessment_only_no_calibrator_in_primary_pipeline",
+    "predictions": "Each original patient exactly once out-of-fold per model in each outer repetition; never pool repeated predictions as independent patients."
+  },
+  "explanations": {
+    "status": "REQUIRES_SEPARATE_HASHED_EXPLANATION_AND_METRIC_SPECS",
+    "primary": "signed coordinate-wise occlusion of predicted ILC probability",
+    "reference": "outer-training-only coordinate medians, mapped to original 1930 predictor coordinates",
+    "required": [
+      "observation_level_attributions",
+      "ASS",
+      "ERS",
+      "DF",
+      "AMF",
+      "EXL",
+      "XCFS"
+    ],
+    "source_of_truth": "Use project metric implementations and formally frozen formulas; this model config does not redefine audit constructs.",
+    "cross_family_interpretation": "Review sparsity and probability-calibration differences; method agreement is not biological fidelity."
+  },
+  "uncertainty": {
+    "complete_learning_target": "bootstrap resamples at verified patient unit; rerun preprocessing, inner hyperparameter selection, fit, held-out evaluations, attribution and metric aggregation per replicate; same patient draws/splits for all model families",
+    "caveat": "Full learning bootstrap inference design and validity require simulation-based review before paper-ready CI claims; duplicated patient copies must never straddle train and held-out partitions.",
+    "existing_frozen_oof_bootstrap": "Exploratory conditional-on-fitted-models only; cannot be described as full-learning CI.",
+    "staged_replicates": [
+      20,
+      200,
+      500,
+      1000
+    ],
+    "direct_paired_contrasts": true,
+    "small_subgroups": "Undefined outcomes must be reported with denominators/valid-replicate coverage; support cutoffs and multiplicity plan frozen in later metric spec."
+  },
+  "reproducibility": {
+    "prior_exploratory_v1_outputs": "retain immutable; do not combine HGB with v2 final four-model comparisons",
+    "environment_lock": "TO_BE_PINNED_AND_TESTED_AFTER_IMPLEMENTATION; block definitive run until exact Python, sklearn >=1.7, xgboost, numpy, pandas, scipy versions and platform captured.",
+    "dataset_and_setup_sha256": "TO_BE_CAPTURED_AT_PATIENT_PROVENANCE_PREFLIGHT; no inventing data hash here.",
+    "runner_status": "NEW_V2_RUNNER_REQUIRED; legacy v1 scripts reject this config and MUST_NOT_BE_REPOINTED_SILENTLY.",
+    "required_saves": [
+      "protocol and candidate SHA256",
+      "source and environment hashes",
+      "patient and predictor provenance",
+      "all inner scores",
+      "outer fold assignments",
+      "selected parameters",
+      "fit warnings",
+      "outer-fitted pipelines",
+      "held-out probabilities",
+      "explanation coordinates and medians",
+      "audit scores"
+    ]
+  },
+  "completion_gates": {
+    "this_milestone": "The v2 JSON and its SHA256 sidecar are committed and round-trip verified from the research branch.",
+    "upcoming": [
+      "verify patient/sample identity",
+      "verify leakage-safe predictor provenance and known finite cohort",
+      "implement/test dynamic XGB and MLP weighting wrappers",
+      "pin exact environment and validate 4 estimators",
+      "confirm candidate bank and train-only preprocessing",
+      "freeze native metric/explanation definitions",
+      "approve v2 runner before any definitive data fit"
+    ]
+  },
+  "design_rationale": {
+    "family_selection": "Linear LR, bagged-tree RF, boosted-tree XGB and feedforward-neural MLP span four distinct inductive structures, rather than maximize performance by adding many models.",
+    "values": "Proposed after literature review and reviewer feedback; no claim that these exact hyperparameter grids are breast-cancer-specific standards.",
+    "references": [
+      "https://doi.org/10.1177/15581551241289699",
+      "https://doi.org/10.3389/fmolb.2024.1426964",
+      "https://doi.org/10.1093/bioadv/vbad048",
+      "https://doi.org/10.1145/2939672.2939785",
+      "https://scikit-learn.org/1.7/modules/generated/sklearn.neural_network.MLPClassifier.html",
+      "https://xgboost.readthedocs.io/en/release_3.2.0/parameter.html"
+    ]
+  }
+}

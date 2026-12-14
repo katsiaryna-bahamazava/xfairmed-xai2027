@@ -1,0 +1,38 @@
+{
+  "research_question": "Does low original Jensen-Shannon ASS coincide with high or low Yeh-style intervention infidelity?",
+  "cohort_type": "real_TCGA_BRCA_only",
+  "fitted_models_loaded": 100,
+  "model_retraining": false,
+  "model_names": [
+    "logistic_regression",
+    "random_forest",
+    "xgboost",
+    "mlp"
+  ],
+  "outer_cv_repeats": 5,
+  "outer_cv_folds": 5,
+  "n_patients": 705,
+  "predictor_count": 1930,
+  "mask_sizes": [
+    32,
+    128
+  ],
+  "draws_per_size_per_patient": 8,
+  "bootstrap_draws": 2000,
+  "interventions": "outer_training_median_multi_feature_subsets",
+  "mask_sampling": "uniform_without_replacement_patient_repeat_seed_shared_across_models",
+  "source_protocol_sha256": "53d3ece4237dc03a54dafc773e229736d6419f47ff8555b2c229d7e05d1d8a1f",
+  "ass_csv_sha256": "86cb080106bce9179f3977f187369659f4305e28637cfa86aa6f6868dbb78805",
+  "cohort_meta": "{'source_csv_sha256': '55e75f4931574d9026796d1b91bed9b17e10cae7d81bcb9741c89ceb3f797f16', 'legacy_setup_sha256': '52053766883e56666a1ee57c8094c1db3f05c9ebe99a8f818aa994e860fc46b9', 'n_rows': 705, 'class_counts': {'IDC': 574, 'ILC': 131}, 'n_features': 1930, 'n_audit_attributes': 9, 'n_group_categories': 21, 'full_row_duplicates': 0, 'split_unit_basis': 'Observation indices; original published cohort described as different patients; patient barcodes not available in local CSV', 'verified_individual_patient_barcodes': False, 'predictor_order_sha256': '59b0b3ac81741c3057652f3439ab49d799bce12d6f136fab6949abb18a121510'}",
+  "ass_formula_changed": false,
+  "shap_explanations_generated": false,
+  "probability_scale": "P(ILC)",
+  "inference_scope": "Conditional on saved model fits and observed cohort; repeated folds are correlated",
+  "interpretation_limitations": [
+    "in-distribution clinical interventions not established",
+    "group divergence need not imply unfairness",
+    "single-feature occlusion directly matches single removals; multi-feature removal probes nonadditivity",
+    "absolute squared error depends on magnitude of actual model response"
+  ],
+  "elapsed_seconds": 66.1
+}

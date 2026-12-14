@@ -1,0 +1,54 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+\definecolor{ink}{HTML}{000000}
+\definecolor{line}{HTML}{000000}
+
+\tikzset{
+  box/.style={draw=line, rounded corners=2pt, line width=0.5pt, align=center,
+              inner sep=3pt, font=\fontsize{8}{9.5}\selectfont, text=ink},
+  layer/.style={box, text width=3.3cm, minimum height=0.85cm},
+  arr/.style={-{Stealth[length=4pt,width=3.5pt]}, draw=line, line width=0.6pt},
+}
+
+\begin{document}
+\hyphenpenalty=10000\exhyphenpenalty=10000
+\begin{tikzpicture}
+
+\node[box, text width=1.35cm, minimum height=0.85cm] (groups) {Patient groups};
+\node[box, text width=1.35cm, minimum height=0.85cm, right=4mm of groups] (model) {Trained model};
+
+\node[layer, right=5mm of model] (pred)
+  {{\bfseries Prediction layer (AMF)}\\ predictive reliability};
+\node[layer, above=2.5mm of pred] (data)
+  {{\bfseries Data layer (DF)}\\ representation};
+\node[layer, below=2.5mm of pred] (expl)
+  {{\bfseries Explanation layer (EXL)}\\ explanation behaviour};
+
+\node[box, text width=1.6cm, minimum height=0.85cm, right=5mm of data] (desc)
+  {Cohort description};
+\node[box, text width=1.6cm, minimum height=0.85cm, anchor=west]
+  (profile) at ($(desc.west |- pred)!0.5!(desc.west |- expl)$)
+  {Model profile};
+\node[box, text width=1.2cm, minimum height=0.85cm, right=4mm of profile, font=\fontsize{8}{9.5}\selectfont\bfseries] (xcfs)
+  {XCFS};
+\draw[arr] (profile) -- (xcfs);
+
+\draw[arr] (groups.north) |- (data.west);
+\draw[arr] (groups) -- (model);
+\coordinate (split) at ($(model.east)+(3.5mm,0)$);
+\draw[line, line width=0.6pt] (model.east) -- (split);
+\draw[arr] (split) |- (pred.west);
+\draw[arr] (split) |- (expl.west);
+
+\draw[arr] (data.east) -- (desc.west);
+\coordinate (join) at ($(profile.west)+(-3.5mm,0)$);
+\draw[line, line width=0.6pt] (pred.east) -| (join);
+\draw[line, line width=0.6pt] (expl.east) -| (join);
+\draw[arr] (join) -- (profile.west);
+
+\end{tikzpicture}
+\end{document}
